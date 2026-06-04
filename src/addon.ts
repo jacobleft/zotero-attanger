@@ -3,6 +3,7 @@ import { DialogHelper } from "zotero-plugin-toolkit/dist/helpers/dialog";
 import hooks from "./hooks";
 import { createZToolkit } from "./utils/ztoolkit";
 import { config } from "../package.json";
+import { LocalAttachServer } from "./modules/localAttachServer";
 
 class Addon {
   public data: {
@@ -22,6 +23,7 @@ class Addon {
     icons: { [name: string]: string };
     folderSep: string;
     notifierID: string;
+    localAttachServer?: LocalAttachServer;
   };
   // Lifecycle hooks
   public hooks: typeof hooks;

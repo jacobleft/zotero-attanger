@@ -3,6 +3,7 @@ import { getString, initLocale } from "./utils/locale";
 import { registerPrefsScripts } from "./modules/preferenceScript";
 import { createZToolkit } from "./utils/ztoolkit";
 import Menu from "./modules/menu";
+import { LocalAttachServer } from "./modules/localAttachServer";
 // import { getPref } from "./utils/prefs";
 
 async function onStartup() {
@@ -12,15 +13,15 @@ async function onStartup() {
     Zotero.uiReadyPromise,
   ]);
   initLocale();
-  Zotero.PreferencePanes.register(
-    {
-      pluginID: config.addonID,
-      src: rootURI + "chrome/content/preferences.xhtml",
-      label: "Attanger",
-      image: `chrome://${config.addonRef}/content/icons/favicon.png`,
-      // defaultXUL: true,
-    }
-  );
+  addon.data.localAttachServer = new LocalAttachServer();
+  addon.data.localAttachServer.start();
+  Zotero.PreferencePanes.register({
+    pluginID: config.addonID,
+    src: rootURI + "chrome/content/preferences.xhtml",
+    label: "Attanger",
+    image: `chrome://${config.addonRef}/content/icons/favicon.png`,
+    // defaultXUL: true,
+  });
   await onMainWindowLoad(window);
 }
 
@@ -35,6 +36,7 @@ async function onMainWindowUnload(win: Window): Promise<void> {
 }
 
 function onShutdown(): void {
+  addon.data.localAttachServer?.stop();
   ztoolkit.unregisterAll();
   addon.data.dialog?.window?.close();
   Zotero.Notifier.unregisterObserver(addon.data.notifierID);
